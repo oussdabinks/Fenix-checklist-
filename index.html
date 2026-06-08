@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Fenix Checklist</title>
+<link rel="manifest" href="#"/>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fenix Checklist">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --surface2: #f0ede8;
+  --border: #e2ddd8;
+  --text: #1a1614;
+  --text-dim: #8a7f78;
+  --accent: #c8410a;
+  --accent-soft: rgba(200,65,10,0.08);
+  --accent-border: rgba(200,65,10,0.25);
+  --green: #1a7a3c;
+  --green-soft: rgba(26,122,60,0.08);
+  --green-border: rgba(26,122,60,0.25);
+  --amber: #9a6200;
+  --amber-soft: rgba(154,98,0,0.08);
+  --blue: #1a4fa0;
+  --blue-soft: rgba(26,79,160,0.08);
+  --done-bg: #f0f7f2;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04);
+  --radius: 12px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 16px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.logo {
+  width: 36px; height: 36px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.header-info h1 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--text);
+}
+
+.header-info p {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.5px;
+}
+
+.global-bar-wrap {
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 0;
+}
+
+.global-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), #e85a20);
+  width: 0%;
+  transition: width 0.4s ease;
+  border-radius: 2px;
+}
+
+/* ── PHASE TABS ── */
+.tabs-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 0 0 1px;
+}
+.tabs-wrap::-webkit-scrollbar { display: none; }
+
+.tabs {
+  display: flex;
+  gap: 0;
+  min-width: max-content;
+  border-top: 1px solid var(--border);
+  margin-top: 12px;
+}
+
+.tab {
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  color: var(--text-dim);
+  background: none;
+  border: none;
+  border-top: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+  font-family: 'DM Sans', sans-serif;
+  position: relative;
+  top: -1px;
+}
+
+.tab.active {
+  color: var(--accent);
+  border-top-color: var(--accent);
+}
+
+.tab.done { color: var(--green); }
+.tab.done::after {
+  content: ' ✓';
+  font-size: 10px;
+}
+
+/* ── BODY ── */
+.body { padding: 16px; max-width: 600px; margin: 0 auto; }
+
+/* ── SECTION ── */
+.section { display: none; }
+.section.active { display: block; }
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.section-icon {
+  width: 42px; height: 42px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+.section-sub {
+  font-size: 11px;
+  color: var(--text-dim);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.5px;
+  margin-top: 1px;
+}
+
+.section-pct {
+  margin-left: auto;
+  font-family: 'DM Mono', monospace;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+/* ── GROUPS ── */
+.group {
+  margin-bottom: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.group-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 8px 14px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  font-family: 'DM Mono', monospace;
+}
+
+/* ── ITEMS ── */
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.1s;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.item:last-child { border-bottom: none; }
+.item:active { background: var(--surface2); }
+
+.item.checked { background: var(--done-bg); }
+.item.checked .item-action { color: var(--green); text-decoration: line-through; text-decoration-color: rgba(26,122,60,0.4); }
+.item.checked .item-label { color: var(--text-dim); }
+
+/* Checkbox */
+.cb {
+  width: 22px; height: 22px;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+  background: var(--surface);
+}
+
+.item.checked .cb {
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.cb-check {
+  opacity: 0;
+  transform: scale(0);
+  transition: all 0.15s;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.item.checked .cb-check { opacity: 1; transform: scale(1); }
+
+.item-content { flex: 1; min-width: 0; }
+
+.item-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.item-action {
+  font-family: 'DM Mono', monospace;
+  font-size: 11.5px;
+  color: var(--accent);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+
+.item-tip {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 5px;
+  line-height: 1.45;
+  padding: 6px 10px;
+  background: var(--amber-soft);
+  border-left: 2px solid var(--amber);
+  border-radius: 0 4px 4px 0;
+  display: none;
+}
+
+.item:hover .item-tip,
+.item:focus .item-tip { display: block; }
+.item.checked .item-tip { display: none; }
+
+/* Badges */
+.badge {
+  display: inline-block;
+  font-size: 9px;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 1px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  margin-right: 5px;
+  vertical-align: middle;
+  font-weight: 500;
+}
+.b-real { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(154,98,0,0.2); }
+.b-tip  { background: var(--blue-soft);  color: var(--blue);  border: 1px solid rgba(26,79,160,0.2); }
+.b-warn { background: rgba(200,65,10,0.08); color: var(--accent); border: 1px solid var(--accent-border); }
+.b-check{ background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); }
+
+/* ── NAV BUTTONS ── */
+.nav-btns {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+.btn {
+  flex: 1;
+  padding: 14px;
+  border-radius: 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-prev {
+  background: var(--surface);
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+.btn-prev:active { background: var(--surface2); }
+
+.btn-next {
+  background: var(--accent);
+  color: white;
+}
+.btn-next:active { background: #a83308; }
+
+/* ── RESET ── */
+.reset-btn {
+  display: block;
+  width: 100%;
+  margin-top: 24px;
+  padding: 12px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-dim);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.reset-btn:active { color: var(--accent); border-color: var(--accent-border); }
+
+/* ── COMPLETION ── */
+.completion {
+  display: none;
+  text-align: center;
+  padding: 48px 20px;
+  background: var(--surface);
+  border: 1px solid var(--green-border);
+  border-radius: var(--radius);
+  margin-top: 20px;
+  box-shadow: var(--shadow);
+}
+.completion.show { display: block; animation: fadeUp 0.4s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+.completion-icon { font-size: 52px; margin-bottom: 16px; }
+.completion h2 { font-size: 20px; font-weight: 700; color: var(--green); letter-spacing: -0.4px; margin-bottom: 6px; }
+.completion p { font-size: 13px; color: var(--text-dim); font-family: 'DM Mono', monospace; letter-spacing: 0.5px; }
+
+/* Progress pill in header */
+.progress-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-left: auto;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="logo">✈️</div>
+    <div class="header-info">
+      <h1>Fenix Checklist</h1>
+      <p>AIRBUS A320 · MSFS 2024</p>
+    </div>
+    <div class="progress-pill" id="gpill">0 / 0</div>
+  </div>
+  <div class="global-bar-wrap"><div class="global-bar-fill" id="gbar"></div></div>
+
+  <div class="tabs-wrap">
+    <div class="tabs">
+      <button class="tab active" onclick="go(0)">EFB</button>
+      <button class="tab" onclick="go(1)">Power On</button>
+      <button class="tab" onclick="go(2)">MCDU</button>
+      <button class="tab" onclick="go(3)">FMA</button>
+      <button class="tab" onclick="go(4)">Cruise</button>
+      <button class="tab" onclick="go(5)">Descente</button>
+      <button class="tab" onclick="go(6)">Approche</button>
+      <button class="tab" onclick="go(7)">Atterro.</button>
+    </div>
+  </div>
+</header>
+
+<div class="body">
+
+<!-- ══════════════════════════════════════════════
+     SECTION 0 — EFB SETUP
+══════════════════════════════════════════════ -->
+<div class="section active" id="s0">
+  <div class="section-head">
+    <div class="section-icon">📱</div>
+    <div><div class="section-title">EFB Setup</div><div class="section-sub">ELECTRONIC FLIGHT BAG</div></div>
+    <div class="section-pct" id="p0">0%</div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Panel State</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Ouvre l'app Fenix sur l'EFB</div>
+      <div class="item-action">→ PANEL STATES → Cold & Dark</div>
+      <div class="item-tip">Point de départ obligatoire. Sans ça, l'avion peut se charger dans un état incorrect.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Import SimBrief</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Importe ton plan de vol</div>
+      <div class="item-action">→ MY FLIGHT → Tap to import from SimBrief</div>
+      <div class="item-tip">L'User ID SimBrief se rentre une seule fois dans le logiciel Fenix. Après c'est automatique.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Vérifie les infos chargées</div>
+      <div class="item-action">→ Départ / Arrivée / Heure / Météo départ & arrivée</div>
+      <div class="item-tip">Swipe entre les pages pour voir météo, route, alternate.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Ground Services</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label"><span class="badge b-real">RÉEL</span>Active le GPU</div>
+      <div class="item-action">→ GROUND SERVICES → GPU : ON</div>
+      <div class="item-tip">Les vraies compagnies démarrent toujours avec le GPU branché. L'APU peut remplacer mais c'est moins réaliste.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Chocks & Cones : ON</div>
+      <div class="item-action">→ Cocher les deux. Pas besoin de PCA ni escaliers si jetée auto.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Mass & Balance</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Vérifie pax + cargo = SimBrief</div>
+      <div class="item-action">→ MASS & BALANCE → vérifier les valeurs</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Lance le chargement</div>
+      <div class="item-action">→ LOAD AIRCRAFT → Real Time</div>
+      <div class="item-tip">Fuel, cargo et pax se chargent en temps réel. Tu peux voir la liste des passagers.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Navigraph (optionnel)</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Importe la route SimBrief dans Navigraph</div>
+      <div class="item-action">→ NAVIGRAPH → Import from SimBrief</div>
+      <div class="item-tip">Mets tes charts départ/arrivée en favoris ⭐ pour y accéder rapidement en vol.</div>
+    </div></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-next" onclick="go(1)">Power On →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 1 — POWER ON
+══════════════════════════════════════════════ -->
+<div class="section" id="s1">
+  <div class="section-head">
+    <div class="section-icon">⚡</div>
+    <div><div class="section-title">Power On</div><div class="section-sub">MISE SOUS TENSION · OVERHEAD</div></div>
+    <div class="section-pct" id="p1">0%</div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Vérifs avant mise sous tension</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Engine Master switches : OFF</div>
+      <div class="item-action">→ Mode selector au centre (Normal)</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Weather Radar : OFF · PWS : OFF</div>
+      <div class="item-action">→ System switch au centre</div>
+      <div class="item-tip">Si le radar est allumé à la mise sous tension, il peut s'activer et blesser le personnel au sol.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Landing gear lever : position DOWN</div>
+      <div class="item-action">→ Wipers : OFF (les deux)</div>
+      <div class="item-tip">Wipers OFF pour éviter de rayer le pare-brise chauffé — très coûteux à remplacer.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Batteries</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Battery 1 & 2 : ON</div>
+      <div class="item-action">→ Vérifier tension > 25.5V sur chacune</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">External Power</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Appuie sur EXT PWR → tout s'allume</div>
+      <div class="item-action">→ Attends le triple clic (FWC actif)</div>
+      <div class="item-tip">Le triple clic = le Flight Warning Computer est en ligne. Tu peux maintenant tester le feu APU.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Test APU fire : warning visible sur ECAM</div>
+      <div class="item-action">→ Appuie sur le bouton → voir "APU FIRE" sur ECAM</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Overhead Panel (flow bas → haut)</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Oxygène crew : ON · FDR Ground : ON</div>
+      <div class="item-action">→ Cruise Supply oxygen allumé</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">IRS 1, 2, 3 → NAV</div>
+      <div class="item-action">→ Les trois sur NAV (s'alignent via GPS)</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Strobe lights : AUTO · Nav lights : Sys 1 ou 2</div>
+      <div class="item-action">→ Beacon : OFF pour l'instant</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Landing lights : rétractées + OFF</div>
+      <div class="item-action">→ No smoking : AUTO · Emergency exit : ARM</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Seat belt signs : ON (une fois fuel chargé)</div>
+      <div class="item-action">→ Anti-ice : OFF · Press selector : AUTO</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Fuel pumps : ON</div>
+      <div class="item-action">→ Test engine fire : squibs + ECAM "ENGINE FIRE"</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Flight control computers : pas de lumières ✓</div>
+      <div class="item-action">→ Ventilation : lights out · Manual starts : OFF</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Pedestal & Instruments</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">QNH standby altimeter réglé</div>
+      <div class="item-action">→ NWS (anti-skid) : ON · Clock : reset</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">VHF1 : écoute + transmit · VHF2 : écoute</div>
+      <div class="item-action">→ Guard : 121.5 · Interphone : ON</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Oxygène crew : min 1800 PSI</div>
+      <div class="item-action">→ Hydrauliques vert/bleu/jaune : dans le vert</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Thrust levers : IDLE · Transponder : STBY</div>
+      <div class="item-action">→ TCAS : STBY → ABV ensuite</div>
+    </div></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="go(0)">← EFB</button>
+    <button class="btn btn-next" onclick="go(2)">MCDU →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 2 — MCDU / FMGC
+══════════════════════════════════════════════ -->
+<div class="section" id="s2">
+  <div class="section-head">
+    <div class="section-icon">🖥️</div>
+    <div><div class="section-title">FMGC / MCDU</div><div class="section-sub">MÉTHODE : D · I · F · S · R · I · P</div></div>
+    <div class="section-pct" id="p2">0%</div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Météo ATIS (avant tout)</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Récupère le QNH et la météo départ</div>
+      <div class="item-action">→ MCDU MENU → ATSU → AOC → WEATHER → METAR aéroport</div>
+      <div class="item-tip">Note le QNH, température sol et vent. Tu en auras besoin pour Init B et Perf.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">D — Data</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Vérifie la page Aircraft Status</div>
+      <div class="item-action">→ MCDU MENU → FMGC → DATA → Aircraft Status</div>
+      <div class="item-tip">Vérifie : type moteur, idle perf factors, base de données nav. DB "out of date" avec Navigraph = normal.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">I — Init A</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Init Request depuis SimBrief</div>
+      <div class="item-action">→ INIT A → INIT REQUEST → from/to charge auto</div>
+      <div class="item-tip">Tu peux aussi taper manuellement : EBBR/EGLL puis sélectionner.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Call sign + Cost Index + FL croisière</div>
+      <div class="item-action">→ Ex: BEL2103 · CI: 15 · FL depuis SimBrief (ex: FL200)</div>
+      <div class="item-tip">Ajoute la température sol réelle (ex: +26). L'Airbus calcule l'ISA automatiquement.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label"><span class="badge b-real">RÉEL</span>Wind Request via ACARS</div>
+      <div class="item-action">→ WIND → Wind Request → données vent chargées auto</div>
+      <div class="item-tip">Le Fenix charge les vents réels sans Vatsim. Fonctionne automatiquement via son ACARS intégré.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">F — Flight Plan</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Plan SimBrief déjà chargé → vérifie la route</div>
+      <div class="item-action">→ F-PLN → FLIGHT PLAN = haut · AIRPORT = destination</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Sélectionne piste de départ + SID</div>
+      <div class="item-action">→ Clique aéroport départ → DEPARTURE → Piste → SID → INSERT</div>
+      <div class="item-tip">SID apparaît en jaune pointillé sur le ND. Active CSTR pour voir les restrictions en magenta.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Sélectionne piste d'arrivée + STAR</div>
+      <div class="item-action">→ AIRPORT → ARRIVAL → Piste → STAR → INSERT</div>
+      <div class="item-tip">Vérifie que la ligne verte est connectée de bout en bout. Si discontinuité → appuie CLEAR à côté.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Vérifie les contraintes SID</div>
+      <div class="item-action">→ Astérisque MAGENTA = ok · AMBRE = pas bon</div>
+      <div class="item-tip">Magenta = l'Airbus pense qu'il tiendra la contrainte. Ambre = il pense qu'il ne peut pas — vérifier la perf.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">S — Secondary Flight Plan</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Copie le plan actif en secondaire</div>
+      <div class="item-action">→ SEC F-PLN → Copy Active → ne pas activer</div>
+      <div class="item-tip">Backup pour retour terrain ou procédure d'urgence. Laisser en réserve.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">R — RADnav</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label"><span class="badge b-tip">TIP</span>Autotune actif = ne pas toucher</div>
+      <div class="item-action">→ L'Airbus tune les VORs automatiquement</div>
+      <div class="item-tip">Pour afficher un VOR sur le ND : sélectionne V1 ou V2 → l'aiguille apparaît. Sinon laisse en autotune.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">I — Init B (Poids)</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Entre ZFW / ZFW CG</div>
+      <div class="item-action">→ INIT → flèche → INIT B → format : 56.7/31.3</div>
+      <div class="item-tip">ZFW = poids tout compris SAUF fuel. CG depuis EFB → Mass & Balance.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Entre Block Fuel + Alternate Fuel</div>
+      <div class="item-action">→ Block fuel ex: 5.3T · Alternate depuis SimBrief "Planned Fuel"</div>
+      <div class="item-tip">Vérifie que le TOW calculé (ex: 61.8T) est cohérent. Fuel de réserve final doit être positif.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">P — Performance (PERF Takeoff)</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">EFB → Departure Perf → calcule</div>
+      <div class="item-action">→ Sélectionne piste · État piste (sec/mouillé) · Sync météo</div>
+      <div class="item-tip">EFB calcule : Flex temp, V1/VR/V2, volets. Clique sur "Calculate" pour obtenir les chiffres.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Entre V1 / VR / V2 dans MCDU PERF</div>
+      <div class="item-action">→ PERF → TAKEOFF → ex: 132 / 132 / 135</div>
+      <div class="item-tip">V1 = décision, VR = rotation, V2 = vitesse min de montée moteur en panne.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Entre Flex temp + Volets configuration</div>
+      <div class="item-action">→ Flex ex: 68°C · CONF 1 (ou 3)</div>
+      <div class="item-tip">Plus la Flex est haute → moins de poussée → plus économique. Max ~70°. En cas de doute → TOGA (pleine poussée), aucun problème.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label"><span class="badge b-check">CHECK</span>Clean speed EFB = Clean speed MCDU</div>
+      <div class="item-action">→ Ex: 209 kt des deux côtés = calculs cohérents ✓</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">APU + Load Sheet</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">APU Master ON → attends 3s → Start</div>
+      <div class="item-action">→ Attends "AVAIL" → coupe EXT PWR → GPU déconnecté</div>
+      <div class="item-tip">L'APU remplace le GPU pour l'électricité. Attendre "AVAIL" avant de couper l'external power.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">APU Bleed : ON (après ~3 min de chauffe)</div>
+      <div class="item-action">→ Fournit l'air pressurisé pour démarrer les moteurs</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Accepte la Load Sheet reçue</div>
+      <div class="item-action">→ MCDU MENU → ATSU → AOC → Received messages → Accept</div>
+      <div class="item-tip">Confirme que les chiffres planifiés sont valides. Arrivera souvent pendant le taxi.</div>
+    </div></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="go(1)">← Power On</button>
+    <button class="btn btn-next" onclick="go(3)">FMA Setup →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 3 — FMA SETUP + PUSHBACK
+══════════════════════════════════════════════ -->
+<div class="section" id="s3">
+  <div class="section-head">
+    <div class="section-icon">🎛️</div>
+    <div><div class="section-title">FMA Setup</div><div class="section-sub">FCU · PFD · PUSHBACK · ENGINES</div></div>
+    <div class="section-pct" id="p3">0%</div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">FCU — Altitude & Flight Directors</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Entre la cleared altitude ATC</div>
+      <div class="item-action">→ FCU → fenêtre altitude → ex: 6000 (FL60)</div>
+      <div class="item-tip">Tu passeras en STD en montée. L'Airbus flashe automatiquement au-dessus de la transition altitude.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label"><span class="badge b-warn">OBLIGATOIRE</span>FD1 & FD2 : ON</div>
+      <div class="item-action">→ Les deux boutons FD activés sur le FCU</div>
+      <div class="item-tip">Sans FDs tu vois un tiret sur le PFD = aucun guidage au décollage. Interdit de décoller comme ça.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">ND — Nav Display</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Mode ARC + CSTR (Contraintes) actifs</div>
+      <div class="item-action">→ ND → mode ARC → bouton CSTR activé</div>
+      <div class="item-tip">CSTR affiche les restrictions SID en magenta. Indispensable au départ.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Check FMA pré-décollage (PFD)</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Speeds PFD = Speeds MCDU</div>
+      <div class="item-action">→ V1 · VR · V2 visibles sur le PFD (ex: 132/132/135)</div>
+      <div class="item-tip">V1 = petit triangle. V2 = diamant magenta. VR = point bleu sur l'échelle de vitesse.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">FMA attendu : CLIMB + NAV en bleu armés</div>
+      <div class="item-action">→ 1FD2 visible · Autothrust armé en bleu</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">QNH réglé des deux côtés</div>
+      <div class="item-action">→ Altimètres Capt + FO = même QNH</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Volets : 1+F vert sur ECAM</div>
+      <div class="item-action">→ Trimmer stabilisateur réglé selon MAC TOW (ex: ~30)</div>
+      <div class="item-tip">Scrolle la molette THS au CG correspondant. Visible sur EFB → Departure Perf → MAC TOW.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Pushback & Démarrage moteurs</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Beacon : ON · Transponder : AUTO · Fenêtres fermées</div>
+      <div class="item-action">→ Thrust levers : IDLE confirmé</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Connecte le tug → message NWS déconnecté visible</div>
+      <div class="item-action">→ EFB → Ground Services → Start pushback</div>
+      <div class="item-tip">NWS déconnecté = hydraulique train avant non actif. Évite tout choc sur le tug au démarrage.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Démarrage moteur 2 (2 moteurs taxi)</div>
+      <div class="item-action">→ Mode selector → IGN START · Engine 2 Master : ON</div>
+      <div class="item-tip">Observe : N2 monte → fuel flow → EGT monte = moteur qui s'allume. Attends "AVAIL".</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Démarrage moteur 1</div>
+      <div class="item-action">→ Engine 1 Master : ON → attends AVAIL</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Après démarrage : Mode selector → NORM</div>
+      <div class="item-action">→ APU Bleed : OFF · Ground spoilers : ARMÉS</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Rudder trim reset à zéro</div>
+      <div class="item-action">→ ECAM TO CONFIG → tout en vert ✓</div>
+    </div></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="go(2)">← MCDU</button>
+    <button class="btn btn-next" onclick="go(4)">Cruise →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 4 — TAKEOFF TO CRUISE
+══════════════════════════════════════════════ -->
+<div class="section" id="s4">
+  <div class="section-head">
+    <div class="section-icon">🚀</div>
+    <div><div class="section-title">Takeoff → Cruise</div><div class="section-sub">DÉCOLLAGE · MONTÉE · CROISIÈRE</div></div>
+    <div class="section-pct" id="p4">0%</div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Décollage</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Tous les feux allumés + nose light → TAKEOFF</div>
+      <div class="item-action">→ Strobes ON · Landing lights ON · Runway turnoff ON</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Stabilise à 50% N1 · Half side stick avant</div>
+      <div class="item-action">→ Relâche toe brakes → 2 clics avants (FLEX MCT)</div>
+      <div class="item-tip">FMA attendu : MAN FLEX 68 · SRS · RWY. Autothrust armé en bleu.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">80 kts → side stick neutre · V1 → ne rien faire</div>
+      <div class="item-action">→ VR → rotation 3°/s jusqu'à 15° · Gear UP dès que positif</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Montée initiale</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Accélération altitude → "LVR CLB" clignote</div>
+      <div class="item-action">→ Thrust levers → 1 clic arrière (CLIMB)</div>
+      <div class="item-tip">L'autothrust s'engage (blanc). CLIMB mode actif. OUT BLUE armé pour le niveau suivant.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Au-dessus du F vert → volets 3→2→1</div>
+      <div class="item-action">→ Au-dessus du S vert → volets 1→0</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Volets à 0 → désarme ground spoilers · Nose lights OFF</div>
+      <div class="item-action">→ After Takeoff checklist : gear UP · ECAM OK · STD set</div>
+      <div class="item-tip">L'Airbus flashe "STD" à la transition altitude. Pull le QNH setter → standard.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">En route vers le FL de croisière</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Entre le nouveau FL dans le FCU → Push (managed) ou Pull (open)</div>
+      <div class="item-action">→ STD des deux côtés confirmé</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Au-dessus de 10 000ft → landing lights OFF</div>
+      <div class="item-action">→ Passagers autorisés à circuler</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">ND → passe de CSTR à AIRPORT (aéroports proches)</div>
+      <div class="item-action">→ MCDU RADnav : effacer tout HardTune → autotune</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Croisière — checks</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">MCDU Progress → vérifie FL optimum & FL max recommandé</div>
+      <div class="item-action">→ Ton FL doit être ≤ au FL max recommandé</div>
+      <div class="item-tip">Ex: si le max recommandé est FL350, ne dépasse pas. Idéalement vole proche de l'optimum.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Fuel check : fuel utilisé + fuel à bord = cohérent ?</div>
+      <div class="item-action">→ MCDU PROG → fuel arrivée prévu ≥ minimum requis</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">TCAS → passe à BELOW</div>
+      <div class="item-action">→ Sélecteur TCAS → BELOW (affichage ND sous l'avion)</div>
+      <div class="item-tip">Ne change pas la fonction du TCAS, juste l'affichage sur le ND. Oubli sans conséquence grave.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label"><span class="badge b-real">RÉEL</span>Anti-ice si TAT ≤ +10°C en nuage</div>
+      <div class="item-action">→ Engine anti-ice : ON · Wing anti-ice si givre visible</div>
+      <div class="item-tip">SAT sous -40°C en croisière = pas besoin d'anti-ice. Mais obligatoire dès la descente même si SAT < -40°.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Systems check : ECAM pages une par une</div>
+      <div class="item-action">→ ENG · FUEL · HYD · ELEC · COND · DOOR · WHEEL · F/CTL</div>
+      <div class="item-tip">Hydraulique vert souvent bas en croisière = normal (utilisé pour le train). Si STS ou MEMO ambre → vérifier.</div>
+    </div></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="go(3)">← FMA</button>
+    <button class="btn btn-next" onclick="go(5)">Descente →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 5 — DESCENTE
+══════════════════════════════════════════════ -->
+<div class="section" id="s5">
+  <div class="section-head">
+    <div class="section-icon">📉</div>
+    <div><div class="section-title">Descente</div><div class="section-sub">SETUP ARRIVÉE · TOP OF DESCENT</div></div>
+    <div class="section-pct" id="p5">0%</div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">MCDU Arrivée — méthode "Top Hat" : F·R·P·P·F·S</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">F — Flight Plan : sélectionne l'arrivée</div>
+      <div class="item-action">→ Clique destination → ARRIVAL → ILS piste → STAR → via transition → INSERT</div>
+      <div class="item-tip">Vérifie que la ligne verte est connectée jusqu'au bout. Discontinuité → CLEAR à côté pour supprimer.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">R — RADnav : vérifie ILS auto-tuné</div>
+      <div class="item-action">→ Fréquence ILS (ex: 109.5) + cap (ex: 269°) + pente 3° visibles</div>
+      <div class="item-tip">L'Airbus autotune. Vérifie que les chiffres correspondent à tes charts — 99% du temps correct.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">P — Progress : entre le seuil de piste</div>
+      <div class="item-action">→ Progress → tape l'identifiant de ta piste (ex: 27L)</div>
+      <div class="item-tip">Donne une distance directe au seuil indépendamment du plan de vol. Utile si l'approche change.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">P — Perf : descente + page Approche</div>
+      <div class="item-action">→ PERF → NEXT PHASE (Descent) → NEXT PHASE (Approach)</div>
+      <div class="item-tip">Page Descent : vitesse Mach planifiée. Pas besoin de modifier si CI correct.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Page Approche : entre météo destination</div>
+      <div class="item-action">→ QNH · Température sol · Vent (ex: 1016 · 16°C · 310/7)</div>
+      <div class="item-tip">Récupère via MCDU → ATSU → AOC → Weather → METAR destination, ou EFB → My Flight → Arrival weather.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Entre Baro minimum (CAT 1 ILS)</div>
+      <div class="item-action">→ BARO : altitude DH depuis les charts (ex: 277ft) · Flap FULL</div>
+      <div class="item-tip">DH en altitude (au-dessus du niveau de la mer), pas en hauteur. Vérifie sur tes charts.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Enter go-around altitude</div>
+      <div class="item-action">→ Perf go-around → ex: 2000ft dans Engine Out Accel Alt</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">F — Fuel prediction : fuel arrivée suffisant ?</div>
+      <div class="item-action">→ Fuel prévu à destination > minimum requis</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">S — Secondary flight plan : Copy Active</div>
+      <div class="item-action">→ SEC F-PLN → Copy Active → ne pas activer</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">EFB — Landing Performance</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">EFB → Arrival Perf → calcule</div>
+      <div class="item-action">→ Piste · Sec/mouillé · Config volets · Autobrake (LOW ou MED) · Poids atterrissage</div>
+      <div class="item-tip">Poids atterrissage = poids actuel - fuel à brûler avant d'arriver. Ex: 61.2 - 0.4T = 60.8T.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label"><span class="badge b-check">CHECK</span>LDA factored < LDA disponible</div>
+      <div class="item-action">→ Distance requise (factored) doit être < distance disponible piste</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Top of Descent → Descente</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Entre premier FL restreint dans le FCU</div>
+      <div class="item-action">→ Ex: FL160 (première contrainte STAR) → Push (managed DES)</div>
+      <div class="item-tip">DES mode = l'Airbus choisit son profil de descente et respecte les contraintes STAR automatiquement.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Surveille VDEV sur le Progress</div>
+      <div class="item-action">→ + = au-dessus profil · - = en-dessous · Objectif : proche de 0</div>
+      <div class="item-tip">Si trop haut : speedbrakes, open descent avec vitesse sélectée plus haute. Si trop bas : réduire la descente.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Contraintes STAR en magenta = l'avion les tient</div>
+      <div class="item-action">→ Ambre = il ne peut pas → agir (speedbrakes / open descent)</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">10 000ft — Checklist</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Seat belt signs : ON · Landing lights : ON</div>
+      <div class="item-action">→ Cabin crew prépare l'arrivée</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Appuie sur LS (les deux côtés)</div>
+      <div class="item-action">→ Affiche les échelles ILS sur le PFD · Fréquence 109.5 visible</div>
+      <div class="item-tip">LS uniquement pour un ILS ! Pour RNAV/VOR approche, NE PAS appuyer LS.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">MCDU Progress → GPS primary · Précision nav OK</div>
+      <div class="item-action">→ Required accuracy > Estimated accuracy (ex: 0.3 > 0.03)</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Autobrake : LOW (ou MED si piste courte)</div>
+      <div class="item-action">→ Sélecteur autobrake en position LOW sur le pedestal</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">QNH & Approche phase</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Quand ATC donne un FL/altitude sous la transition → set QNH</div>
+      <div class="item-action">→ QNH sur altimètre Capt + FO + standby</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Activate approach phase</div>
+      <div class="item-action">→ PERF → Activate approach → Confirm (ou attendre le pseudo-waypoint magenta D)</div>
+      <div class="item-tip">À partir de là la vitesse cible change selon les volets. Green dot → S → F → VApp. Ne pas faire trop tôt.</div>
+    </div></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="go(4)">← Cruise</button>
+    <button class="btn btn-next" onclick="go(6)">Approche →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 6 — APPROCHE ILS
+══════════════════════════════════════════════ -->
+<div class="section" id="s6">
+  <div class="section-head">
+    <div class="section-icon">🎯</div>
+    <div><div class="section-title">Approche ILS</div><div class="section-sub">INTERCEPT · CONFIGURATION · CHECKLIST</div></div>
+    <div class="section-pct" id="p6">0%</div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Configuration volets (ordre)</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Ordre de configuration : F1 → F2 → Gear → F3 → F4</div>
+      <div class="item-action">→ Respecte les vitesses limites (amber eyebrows sur PFD)</div>
+      <div class="item-tip">Vitesses maxi : F1=230kt · F2=200kt · F3=185kt · FULL=177kt. Les "eyebrows" orange t'indiquent la limite.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Guide de vitesses par distance au seuil</div>
+      <div class="item-action">→ 15nm=250kt · 12nm=220kt · 9nm=180kt · 6nm=160kt · 5nm = gear down</div>
+      <div class="item-tip">Ce ne sont pas des règles absolues mais un guide. Si tu es trop rapide : speedbrakes.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Intercepter le localizer</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Descends à 3000ft au-dessus de la piste (sous le glide slope)</div>
+      <div class="item-action">→ À ~9nm de la piste en vol stabilisé = sous le glide ✓</div>
+      <div class="item-tip">À Heathrow : piste à ~77ft → 3000ft altimètre = 3000ft au-dessus piste. Pas pareil partout selon l'altitude terrain.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Intercept heading : ~30° de coupure vers le centre</div>
+      <div class="item-action">→ Ex: piste 270° → heading 240° pour intercepter</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Appuie sur APPR</div>
+      <div class="item-action">→ LOC blue + G/S blue apparaissent (armés) → LOC* capture → G/S* capture</div>
+      <div class="item-tip">LOC* = capture du localizer. G/S* = capture du glide slope. Les deux diamonds doivent converger vers le centre.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Engage AP1 + AP2 (CAT III dual)</div>
+      <div class="item-action">→ "CAT III DUAL AP1+2" visible sur FMA</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Sur le glide slope</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">G/S* actif → entre go-around altitude dans le FCU</div>
+      <div class="item-action">→ Ex: 2000ft dans la fenêtre altitude</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">À ~5-6nm → Train d'atterrissage DOWN</div>
+      <div class="item-action">→ Gear lever DOWN → arm ground spoilers → nose light TAXI → runway turnoff ON</div>
+      <div class="item-tip">Les 3 triangles verts = train sorti et verrouillé. Si lumière rouge = problème.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Volets F3 puis F4 (FULL)</div>
+      <div class="item-action">→ Volets FULL → avion cible VApp automatiquement (approach phase active)</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Landing Checklist</div>
+      <div class="item-action">→ Autobrake LOW · Go-around alt 2000ft · ECAM memo LAND = tout vert</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Diamonds ILS centrés sur PFD = stabilisé ✓</div>
+      <div class="item-action">→ LOC centré = axe piste OK · G/S centré = profil OK</div>
+      <div class="item-tip">Diamond G/S en haut = tu es bas → shallow ta descente. Diamond en bas = tu es haut → augmente la descente.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Approche Checklist</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">ECAM Status vérifié (pas de STS message)</div>
+      <div class="item-action">→ Type approche et piste confirmés : ex ILS 27L</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Minima : BARO 277ft · Approach phase active</div>
+      <div class="item-action">→ QNH set des deux côtés (ex: 1008 set & set)</div>
+    </div></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="go(5)">← Descente</button>
+    <button class="btn btn-next" onclick="go(7)">Atterrissage →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 7 — ATTERRISSAGE
+══════════════════════════════════════════════ -->
+<div class="section" id="s7">
+  <div class="section-head">
+    <div class="section-icon">🛬</div>
+    <div><div class="section-title">Atterrissage</div><div class="section-sub">FLARE · TOUCHER · DÉCÉLÉRATION</div></div>
+    <div class="section-pct" id="p7">0%</div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Déconnexion autopilote</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Déconnecte l'AP (bouton rouge sur sidestick)</div>
+      <div class="item-action">→ Bind MSFS : "Autopilot Off" (pas Disconnect)</div>
+      <div class="item-tip">3 bips = AP déconnecté. Un seul appui suffit. Continue à suivre les flight directors jusqu'à environ 200ft.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Déconnecte l'autothrust AVANT le toucher</div>
+      <div class="item-action">→ Thrust levers → IDLE (entre 30ft et 10ft)</div>
+      <div class="item-tip">Ne pas idler AVANT la flare. Séquence : flare à 30ft → idle ensuite → puis toucher.</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Technique d'atterrissage</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">PAPIs : 2 rouges + 2 blancs = sur le profil</div>
+      <div class="item-action">→ 4 rouges = trop bas · 4 blancs = trop haut</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">"50" → regarde le bout de la piste</div>
+      <div class="item-action">→ "30" → début de la flare (légère cabrage 2-3°)</div>
+      <div class="item-tip">La flare = légère mise en cabrage pour réduire le taux de descente. Pas spectaculaire — juste quelques degrés.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">"20" (RETARD) → thrust levers → IDLE</div>
+      <div class="item-action">→ Autothrust se déconnecte → moteurs restent à idle</div>
+      <div class="item-tip">"RETARD RETARD" = l'avion te dit de couper les gaz. Obligatoire avant le toucher.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Toucher train principal → abaisse doucement le train avant</div>
+      <div class="item-action">→ Ne jamais pousser sur le sidestick · Relâche simplement la pression</div>
+    </div></div>
+  </div>
+
+  <div class="group">
+    <div class="group-label">Décélération sur piste</div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Dès train principal au sol → reverseurs IDLE REVERSE</div>
+      <div class="item-action">→ Ground spoilers déploient auto (armés) → autobrake s'engage</div>
+      <div class="item-tip">Spoilers check · Reverse green visible sur ECAM · DECEL vert = avion décélère normalement.</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Sous 70kts → reverseurs → IDLE puis OFF</div>
+      <div class="item-action">→ Ne pas utiliser les reverseurs sous 70kts (trop de souffle vers les moteurs)</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">Libère la piste → nose light → TAXI · Autobrake OFF</div>
+      <div class="item-action">→ Runway turnoff lights : ON pour le taxi</div>
+    </div></div>
+    <div class="item" onclick="tog(this)"><div class="cb"><span class="cb-check">✓</span></div><div class="item-content">
+      <div class="item-label">After landing checklist</div>
+      <div class="item-action">→ Spoilers disarmed · Reverseurs off · Flaps 0 · Landing lights off</div>
+    </div></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-prev" onclick="go(6)">← Approche</button>
+  </div>
+
+  <div class="completion" id="completion">
+    <div class="completion-icon">🏆</div>
+    <h2>Bienvenue à destination !</h2>
+    <p>CHECKLIST COMPLÈTE · BON VOL</p>
+  </div>
+
+  <button class="reset-btn" onclick="reset()">↺ Réinitialiser la checklist</button>
+</div>
+
+</div><!-- .body -->
+
+<script>
+const TOTAL = 8;
+let cur = 0;
+
+function tog(el) {
+  el.classList.toggle('checked');
+  update();
+}
+
+function update() {
+  let tot = 0, done = 0;
+  for(let i=0;i<TOTAL;i++){
+    const items = document.querySelectorAll(`#s${i} .item`);
+    const checked = document.querySelectorAll(`#s${i} .item.checked`).length;
+    const pct = items.length ? Math.round(checked/items.length*100) : 0;
+    const pel = document.getElementById('p'+i);
+    if(pel) pel.textContent = pct+'%';
+    const tab = document.querySelectorAll('.tab')[i];
+    if(tab){
+      tab.classList.toggle('done', checked===items.length && items.length>0);
+    }
+    tot += items.length;
+    done += checked;
+  }
+  const g = tot ? Math.round(done/tot*100) : 0;
+  document.getElementById('gbar').style.width = g+'%';
+  document.getElementById('gpill').textContent = done+' / '+tot;
+  const c = document.getElementById('completion');
+  if(done===tot && tot>0) c.classList.add('show');
+  else c.classList.remove('show');
+}
+
+function go(idx) {
+  document.querySelectorAll('.section').forEach((s,i)=>s.classList.toggle('active',i===idx));
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  cur = idx;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function reset() {
+  document.querySelectorAll('.item').forEach(el=>el.classList.remove('checked'));
+  update();
+}
+
+update();
+</script>
+</body>
+</html>
